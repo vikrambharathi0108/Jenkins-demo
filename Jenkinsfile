@@ -12,22 +12,25 @@ pipeline {
 
         stage('Build') {
             steps {
-                echo 'Building Jenkins Demo Project...'
-                sh 'ls -la'
+                echo 'Building Docker image...'
+                sh 'docker build -t jenkins-demo:latest -f DockerFile .'
             }
         }
 
         stage('Test') {
             steps {
-                echo 'Testing project files...'
-                sh 'test -f index.html'
-                echo 'Test passed successfully!'
+                echo 'Checking Docker image...'
+                sh 'docker image inspect jenkins-demo:latest'
+                echo 'Docker image test passed!'
             }
         }
 
         stage('Deploy') {
             steps {
-                echo 'Jenkins Pipeline completed successfully!'
+                echo 'Deploying application...'
+                sh 'docker rm -f jenkins-demo-app || true'
+                sh 'docker run -d --name jenkins-demo-app -p 8081:80 jenkins-demo:latest'
+                echo 'Application deployed successfully!'
             }
         }
     }
